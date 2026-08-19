@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.pyc
+backend/.env
+backend/dev.db
+backend/uploaded_pdfs/
+backend/.venv/
+backend/venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+
+# misc
+.DS_Store
+*.log
+e2e/

@@ -1,0 +1,67 @@
+# Render "Blueprint" for the backend API.
+#
+# In the Render dashboard: New -> Blueprint -> select this repo. Render will
+# read this file and pre-fill the service. Values marked `sync: false` are
+# secrets you must paste in yourself in the Render dashboard after import
+# (they are never stored in this repo) — see the README's Deployment section
+# for exactly what each one should be.
+services:
+  - type: web
+    name: pdf-intel-backend
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: ENV
+        value: production
+      - key: JWT_SECRET
+        sync: false # generate: python -c "import secrets; print(secrets.token_urlsafe(48))"
+      - key: JWT_ALGORITHM
+        value: HS256
+      - key: JWT_EXPIRE_MINUTES
+        value: "5"
+      - key: DATABASE_URL
+        sync: false # Supabase Postgres connection string (Settings -> Database -> Connection string -> URI)
+      - key: STORAGE_BACKEND
+        value: supabase
+      - key: SUPABASE_URL
+        sync: false # Settings -> API -> Project URL
+      - key: SUPABASE_SERVICE_ROLE_KEY
+        sync: false # Settings -> API -> service_role secret key
+      - key: SUPABASE_STORAGE_BUCKET
+        value: pdfs
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_CHAT_MODEL
+        value: gpt-4o-mini
+      - key: OPENAI_EMBEDDING_MODEL
+        value: text-embedding-3-small
+      - key: GEMINI_API_KEY
+        sync: false # optional: free key from https://aistudio.google.com — OCR fallback for scanned PDFs. Leave unset to skip this feature entirely.
+      - key: GEMINI_VISION_MODEL
+        value: gemini-2.5-flash
+      - key: BREVO_API_KEY
+        sync: false # optional: free key from https://www.brevo.com — sends the forgot-password email. Leave unset and the flow still works, it just won't deliver an email.
+      - key: BREVO_FROM_EMAIL
+        sync: false # must be a single sender email verified in Brevo (Settings -> Senders, Domains, IPs -> Senders)
+      - key: PASSWORD_RESET_EXPIRE_MINUTES
+        value: "30"
+      - key: FULL_CONTEXT_CHAR_THRESHOLD
+        value: "24000"
+      - key: CHUNK_SIZE_CHARS
+        value: "3000"
+      - key: CHUNK_OVERLAP_CHARS
+        value: "300"
+      - key: RETRIEVAL_TOP_K
+        value: "6"
+      - key: CHAT_HISTORY_TURNS
+        value: "5"
+      - key: CORS_ORIGINS
+        value: "*" # bearer-token auth (no cookies), so any origin is safe to allow — see main.py
+      - key: FRONTEND_BASE_URL
+        sync: false # your deployed Vercel frontend URL, e.g. https://your-app.vercel.app — used to build share links
